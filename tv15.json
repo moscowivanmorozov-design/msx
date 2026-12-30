@@ -1,0 +1,6 @@
+{
+  "name": "Приложения / 1.5",
+  "version": "1.5.0",
+  "parameter": "content:request:interaction:init@undefined",
+  "welcome": "content"
+}
