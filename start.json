@@ -1,6 +1,6 @@
 {
   "name": "Мой экран",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "parameter": "content:https://raw.githubusercontent.com/moscowivanmorozov-design/msx/refs/heads/main/start.json",
   "welcome": "content",
   "launcher": {
@@ -8,63 +8,69 @@
     "color": "#214678"
   },
   "type": "pages",
-  "headline": "Мой экран",
+  "headline": "Приложения",
   "pages": [
     {
       "items": [
         {
-          "type": "button",
-          "label": "Lampa",
-          "icon": "movie",
-          "layout": "0,0,6,2",
-          "color": "#4244A3",
+          "type": "separate",
+          "layout": "0,0,3,4",
+          "offset": "0.16,0.3,-0.32,-0.6",
+          "image": "https://lampa.app/lampa-main/icons/apple-touch-icon.png",
+          "imageFiller": "fit",
+          "title": "Lampa",
           "action": "link:https://lampa.app/lampa-main/index.html",
           "focus": true
         },
         {
-          "type": "button",
-          "label": "Lift",
-          "icon": "play-circle-outline",
-          "layout": "6,0,6,2",
-          "color": "#105C9B",
+          "type": "separate",
+          "layout": "3,0,3,4",
+          "offset": "0.16,0.3,-0.32,-0.6",
+          "image": "https://liftapp.ink/assets/favicon/apple-touch-icon.png",
+          "imageFiller": "fit",
+          "title": "Lift",
           "action": "link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1",
           "focus": false
         },
         {
-          "type": "button",
-          "label": "Zona",
-          "icon": "local-movies",
-          "layout": "0,2,6,2",
-          "color": "#A44425",
-          "action": "link:https://w1.zona.plus/",
+          "type": "separate",
+          "layout": "6,0,3,4",
+          "offset": "0.16,0.3,-0.32,-0.6",
+          "image": "https://msx.zona.ms/assets/logo_512_512.png",
+          "imageFiller": "fit",
+          "title": "Zona",
+          "action": "link:https://msx.zona.ms",
           "focus": false
         },
         {
-          "type": "button",
-          "label": "Liveball  •  Сайт",
-          "icon": "sports-soccer",
-          "layout": "6,2,6,2",
-          "color": "#116750",
+          "type": "separate",
+          "layout": "9,0,3,4",
+          "offset": "0.16,0.3,-0.32,-0.6",
+          "image": "https://cdn.lbnet.top/liveball/img/icon-180.png?v=1",
+          "imageFiller": "fit",
+          "title": "Liveball",
           "action": "link:window:https://liveball.sx/",
           "focus": false
         },
         {
           "type": "button",
-          "label": "Мои приложения  •  Добавить",
+          "label": "Мои приложения",
           "icon": "add-circle-outline",
-          "layout": "0,4,8,1",
-          "color": "#303B55",
+          "layout": "0,5,6,1",
+          "color": "#263449",
           "action": "menu:request:interaction:init@https://launcher.msx.benzac.de/interaction",
-          "focus": false
+          "focus": false,
+          "offset": "0.16,-0.38,-0.32,0"
         },
         {
           "type": "button",
           "label": "Liveball в MSX",
           "icon": "public",
-          "layout": "8,4,4,1",
-          "color": "#303B55",
+          "layout": "6,5,6,1",
+          "color": "#263449",
           "action": "link:https://liveball.sx/",
-          "focus": false
+          "focus": false,
+          "offset": "0.16,-0.38,-0.32,0"
         }
       ]
     }
