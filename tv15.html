@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>TV 842</title>
+<script src="https://msx.benzac.de/js/tvx-plugin.min.js"></script>
+<script>
+(function(){
+"use strict";
+var base=[{"type":"separate","layout":"0,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://lampa.app/lampa-main/icons/apple-touch-icon.png","imageFiller":"fit","title":"Lampa","action":"link:https://yumata.github.io/lampa/","focus":true},{"type":"separate","layout":"3,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://liftapp.ink/assets/favicon/apple-touch-icon.png","imageFiller":"fit","title":"Lift","action":"link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1","focus":false},{"type":"separate","layout":"6,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://msx.zona.ms/assets/logo_512_512.png","imageFiller":"fit","title":"Zona","action":"link:https://msx.zona.ms","focus":false},{"type":"button","label":"Мои приложения","layout":"0,5,6,1","color":"#263449","action":"menu:request:interaction:init@https://launcher.msx.benzac.de/interaction","focus":false,"offset":"0.16,-0.38,-0.32,0"}], key="tv842.links.v1", links=[], mode="home", value="", msg="", upper=false, selected="", remove=-1;
+var protocol="https://";
+function url(s){
+ var prefix=/^http:\/\//i.test(s)?"http://":/^https:\/\//i.test(s)?"https://":protocol;
+ s=s.replace(/^https?:\/\//i,"");
+ return /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?:[/?#][a-z0-9_.~/?#=&%+-]*)?$/i.test(s) && s.length<=150 ? prefix+s : "";
+}
+try {var a=JSON.parse(localStorage.getItem(key)||"[]");for(var i=0;i<a.length&&links.length<40;i++)if(typeof a[i]==="string"&&url(a[i]))links.push(url(a[i]));} catch(e){}
+function save(next){
+ try{localStorage.setItem(key,JSON.stringify(next));links=next;mode="home";selected="";msg="";}catch(e){msg="Телевизор запретил сохранение";}
+}
+function button(id,label,layout,cmd){
+ return {id:id,type:"button",label:label,layout:layout,action:"replace:content:home:request:interaction:cmd"+encodeURIComponent(cmd)+"@"+location.href,focus:selected===id};
+}
+function view(){
+ var rows=[],p=[],i,b,j,head="Приложения   /   1.5";
+ if(mode==="input"){
+ head=msg||("Адрес   /   "+protocol+(value.slice(-42)||"example.com"));
+ var keys=(upper?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"abcdefghijklmnopqrstuvwxyz")+"0123456789.-/?:_=&%#~+";
+ for(i=0;i<keys.length;i++)p.push(button("k"+i,keys[i],(i%12)+","+Math.floor(i/12)+",1,1","key"+keys[i]));
+ p.push(button("shift",upper?"abc":"ABC","0,4,3,1","shift"),button("del","Стереть","3,4,3,1","del"),button("clear","Очистить","6,4,3,1","clear"),button("dot",".com","9,4,3,1","dot"),button("proto",protocol,"0,5,3,1","proto"),button("cancel","Отмена","3,5,2,1","home"),button("save","Сохранить","5,5,7,1","save"));
+ }else if(mode==="help"){head="Lampa   /   Первый запуск";p=[button("ok","Выберите русский язык и дождитесь каталога TMDB","0,2,12,1","home"),button("back","Назад","4,4,4,1","home")];}else if(mode==="confirm"){
+ head="Удалить "+links[remove].split("://")[1].slice(0,45)+"?";
+ p=[button("no","Отмена","1,2,5,1","home"),button("yes","Удалить","6,2,5,1","yes")];
+ }else{
+ var edit=mode==="edit";
+ if(edit)head="Выберите плитку для удаления";
+ if(!edit){
+ for(i=0;i<3;i++){b=base[i];b.id="app"+i;b.layout=(i*4)+",0,4,3";b.offset="0.87,0.12,-1.74,0.26";p.push(b);}
+ }
+ var commands=[button("add","+ Добавить","0,3,4,1","add"),button("catalog","Каталог MSX","4,3,4,1","")];
+ commands[1].action=base[3].action;delete commands[1].data;
+ if(!edit)p=p.concat(commands);
+ p.push(button("edit",edit?"Готово":(links.length?"Удалить":"Помощь Lampa"),edit?"0,0,4,1":"8,3,4,1",edit?"home":(links.length?"edit":"help")));
+ for(i=0;i<links.length;i++){
+ j=i+(edit?1:12);
+ if(j%18===0){rows.push({items:p});p=[];}
+ b=button("link"+i,(i+1)+"  "+links[i].split("://")[1].slice(0,31),(j%3*4)+","+Math.floor(j%18/3)+",4,1","remove"+i);
+ if(!edit){b.action="link:"+links[i];delete b.data;}
+ p.push(b);
+ }
+ }
+ rows.push({items:p});return {flag:"home",type:"pages",headline:msg||head,pages:rows};
+}
+function act(c){
+ msg="";selected="";
+ if(c==="add"){mode="input";protocol="https://";value="";upper=false;}
+ else if(c==="home"||c==="edit"||c==="help")mode=c;
+ else if(c.indexOf("key")===0){value+=c.slice(3);selected="k"+((upper?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"abcdefghijklmnopqrstuvwxyz")+"0123456789.-/?:_=&%#~+").indexOf(c.slice(3));}
+ else if(c==="proto"){protocol=protocol==="https://"?"http://":"https://";selected="proto";}
+ else if(c==="shift")upper=!upper;
+ else if(c==="del"){value=value.slice(0,-1);selected="del";}
+ else if(c==="dot")value+=".com";
+ else if(c==="clear")value="";
+ else if(c==="save"){
+ var u=url(value);
+ if(!u)msg="Введите домен сайта, например example.com";
+ else if(links.indexOf(u)>=0)msg="Уже добавлено";
+ else if(links.length>=40)msg="Удалите одну из 40 ссылок";
+ else save(links.concat([u]));
+ }else if(c.indexOf("remove")===0){remove=Number(c.slice(6));mode="confirm";}
+ else if(c==="yes"&&mode==="confirm"){var next=links.slice();next.splice(remove,1);save(next);}
+ value=value.slice(0,151);
+ 
+}
+TVXPluginTools.onReady(function(){
+ TVXInteractionPlugin.setupHandler({handleRequest:function(id,data,cb){if(id.indexOf("cmd")===0)act(decodeURIComponent(id.slice(3)));else mode="home";cb(view());}});
+ TVXInteractionPlugin.init();
+});
+})();
+</script>
