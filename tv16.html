@@ -1,0 +1,118 @@
+<!doctype html><meta charset="utf-8"><title>TV 842</title>
+<script src="https://msx.benzac.de/js/tvx-plugin.min.js"></script>
+<script>
+(function(){
+"use strict";
+var base=[{"type":"separate","layout":"0,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://lampa.app/lampa-main/icons/apple-touch-icon.png","imageFiller":"fit","title":"Lampa","action":"link:https://yumata.github.io/lampa/","focus":true},{"type":"separate","layout":"3,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://liftapp.ink/assets/favicon/apple-touch-icon.png","imageFiller":"fit","title":"Lift","action":"link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1","focus":false},{"type":"separate","layout":"6,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://msx.zona.ms/assets/logo_512_512.png","imageFiller":"fit","title":"Zona","action":"link:https://msx.zona.ms","focus":false},{"type":"button","label":"Мои приложения","layout":"0,5,6,1","color":"#263449","action":"menu:request:interaction:init@https://launcher.msx.benzac.de/interaction","focus":false,"offset":"0.16,-0.38,-0.32,0"}], key="tv842.links.v1", links=[], mode="home", value="", msg="", upper=false, selected="", remove=-1;
+var protocol="Авто", oldKey=key;
+key="tv842.links.v2";
+function valid(s){return typeof s==="string" && /^(?:link|content|menu):(?:https?:\/\/|(?:user:|request:interaction:[^@\s]*@)https?:\/\/)[^\s{}\[\]|]+$/i.test(s);}
+function clean(s){return s.replace(/^https?:\/\//i,"").replace(/\/$/,"");}
+function record(s){return {label:clean(s),action:"link:"+s};}
+try{
+ var a=JSON.parse(localStorage.getItem(key)||localStorage.getItem(oldKey)||"[]");
+ for(var i=0;i<a.length&&links.length<40;i++){
+  var entry=typeof a[i]==="string"?record(a[i]):a[i];
+  if(entry&&valid(entry.action)&&typeof entry.label==="string")links.push(entry);
+ }
+}catch(e){}
+function resolve(s,done){
+ s=s.replace(/^\s+|\s+$/g,"");
+ var id=/^id:([a-z0-9._-]+(?::[a-z0-9._~-]+)*)$/i.exec(s);
+ var plain=/^(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::[0-9]{1,5})?(?:[/?#][a-z0-9_.~/?#=&%+:-]*)?$/i.test(s);
+ if(!id&&!plain)return done(null,"Введите домен, адрес сайта или код id:");
+ var site=/^https?:\/\//i.test(s)?s:(protocol==="Авто"?"https://":protocol)+s;
+ var host=clean(site).split(/[/?#]/)[0],label=id?s:clean(site);
+ var short=/^(is\.gd|v\.gd|bit\.ly|tinyurl\.com|t\.ly|cutt\.ly|rb\.gy)\/([a-z0-9_.~-]+)$/i.exec(label);
+ var services={"is.gd":"igd","v.gd":"vgd","bit.ly":"bly","t.ly":"tly","cutt.ly":"cly","rb.gy":"rly"};
+ var code=id?id[1]:short&&services[short[1]]?services[short[1]]+":"+short[2]:"";
+ var json=/\/(?:[^/?]+)\.json(?:\?|$)/i.test(site);
+ if(!id&&(protocol!=="Авто"||(!json&&!short&&label!==host)))return done(record(site));
+ function fail(){if(id||json)done(null,"Не удалось загрузить MSX. Проверьте адрес");else done(record(site));}
+ function read(u,n){
+  if(n>4||!/^https:\/\/[^\s{}\[\]|]+$/i.test(u))return fail();
+  var x=new XMLHttpRequest(),ended=false;
+  function finish(ok){
+   if(ended)return;ended=true;
+   if(!ok||x.status!==200)return fail();
+   var obj;
+   try{obj=JSON.parse(x.responseText);}catch(e){return fail();}
+   if(obj&&obj.response)obj=obj.response.data;
+   if(!obj||typeof obj.parameter!=="string")return fail();
+   var server=(x.responseURL||u).split("/")[2];
+   var p=obj.parameter.replace(/\{PREFIX\}/g,"https://").replace(/\{SERVER\}/g,server);
+   if(p.indexOf("redirect:")===0)return read(p.slice(9),n+1);
+   if(!valid(p)||p.indexOf("link:")===0)return fail();
+   done({label:label,action:p});
+  }
+  try{x.open("GET",u,true);x.timeout=4500;x.onload=function(){finish(true);};x.onerror=x.ontimeout=x.onabort=function(){finish(false);};x.send();}catch(e){finish(false);}
+ }
+ read(code?"https://msx.benzac.de/services/start.php?id="+encodeURIComponent(code):json||short?site:"https://"+host+"/msx/start.json",0);
+}
+function submit(cb){
+ if(links.length>=40){msg="Удалите одну из 40 ссылок";return cb(view());}
+ resolve(value,function(item,error){
+  if(error)msg=error;
+  else if(links.some(function(x){return x.action===item.action;}))msg="Уже добавлено";
+  else save(links.concat([item]));
+  cb(view());
+ });
+}
+function save(next){
+ try{localStorage.setItem(key,JSON.stringify(next));links=next;mode="home";selected="";msg="";}catch(e){msg="Телевизор запретил сохранение";}
+}
+function button(id,label,layout,cmd){
+ return {id:id,type:"button",label:label,layout:layout,action:"replace:content:home:request:interaction:cmd"+encodeURIComponent(cmd)+"@"+location.href,focus:selected===id};
+}
+function view(){
+ var rows=[],p=[],i,b,j,head="Приложения   /   1.6";
+ if(mode==="input"){
+ head=msg||("Адрес   /   "+(protocol==="Авто"?"":protocol)+(value.slice(-42)||"id:… или домен"));
+ var keys=(upper?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"abcdefghijklmnopqrstuvwxyz")+"0123456789.-/?:_=&%#~+";
+ for(i=0;i<keys.length;i++)p.push(button("k"+i,keys[i],(i%12)+","+Math.floor(i/12)+",1,1","key"+keys[i]));
+ p.push(button("shift",upper?"abc":"ABC","0,4,3,1","shift"),button("del","Стереть","3,4,3,1","del"),button("clear",value?"Очистить":"id:","6,4,3,1",value?"clear":"idprefix"),button("dot",".com","9,4,3,1","dot"),button("proto",protocol,"0,5,3,1","proto"),button("cancel","Отмена","3,5,2,1","home"),button("save","Сохранить","5,5,7,1","save"));
+ }else if(mode==="help"){head="Lampa   /   Первый запуск";p=[button("ok","Выберите русский язык и дождитесь каталога TMDB","0,2,12,1","home"),button("back","Назад","4,4,4,1","home")];}else if(mode==="confirm"){
+ head="Удалить "+links[remove].label.slice(0,45)+"?";
+ p=[button("no","Отмена","1,2,5,1","home"),button("yes","Удалить","6,2,5,1","yes")];
+ }else{
+ var edit=mode==="edit";
+ if(edit)head="Выберите плитку для удаления";
+ if(!edit){
+ for(i=0;i<3;i++){b=base[i];b.id="app"+i;b.layout=(i*4)+",0,4,3";b.offset="0.87,0.12,-1.74,0.26";p.push(b);}
+ }
+ var commands=[button("add","+ Добавить","0,3,4,1","add"),button("catalog","Каталог MSX","4,3,4,1","")];
+ commands[1].action=base[3].action;delete commands[1].data;
+ if(!edit)p=p.concat(commands);
+ p.push(button("edit",edit?"Готово":(links.length?"Удалить":"Помощь Lampa"),edit?"0,0,4,1":"8,3,4,1",edit?"home":(links.length?"edit":"help")));
+ for(i=0;i<links.length;i++){
+ j=i+(edit?1:12);
+ if(j%18===0){rows.push({items:p});p=[];}
+ b=button("link"+i,(i+1)+"  "+links[i].label.slice(0,31),(j%3*4)+","+Math.floor(j%18/3)+",4,1","remove"+i);
+ if(!edit){b.action=links[i].action;delete b.data;}
+ p.push(b);
+ }
+ }
+ rows.push({items:p});return {flag:"home",type:"pages",headline:msg||head,pages:rows};
+}
+function act(c){
+ msg="";selected="";
+ if(c==="add"){mode="input";protocol="Авто";value="";upper=false;}
+ else if(c==="home"||c==="edit"||c==="help")mode=c;
+ else if(c.indexOf("key")===0){value+=c.slice(3);selected="k"+((upper?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"abcdefghijklmnopqrstuvwxyz")+"0123456789.-/?:_=&%#~+").indexOf(c.slice(3));}
+ else if(c==="proto"){protocol=protocol==="Авто"?"https://":protocol==="https://"?"http://":"Авто";selected="proto";}
+ else if(c==="shift")upper=!upper;
+ else if(c==="del"){value=value.slice(0,-1);selected="del";}
+ else if(c==="dot")value+=".com";
+ else if(c==="idprefix"){value="id:";selected="k0";}
+ else if(c==="clear")value="";
+ else if(c.indexOf("remove")===0){remove=Number(c.slice(6));mode="confirm";}
+ else if(c==="yes"&&mode==="confirm"){var next=links.slice();next.splice(remove,1);save(next);}
+ value=value.slice(0,151);
+ 
+}
+TVXPluginTools.onReady(function(){
+ TVXInteractionPlugin.setupHandler({handleRequest:function(id,data,cb){if(id==="cmdsave")return submit(cb);if(id.indexOf("cmd")===0)act(decodeURIComponent(id.slice(3)));else mode="home";cb(view());}});
+ TVXInteractionPlugin.init();
+});
+})();
+</script>
