@@ -1,0 +1,6 @@
+{
+  "name": "Приложения / 1.6",
+  "version": "1.6.0",
+  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/34f8b4d60a70ae2bb02b683a464bf0d58b9b0032/tv16.html",
+  "welcome": "content"
+}
