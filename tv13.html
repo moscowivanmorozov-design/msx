@@ -3,7 +3,7 @@
 <script>
 (function(){
 "use strict";
-var base=[{"type":"separate","layout":"0,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://lampa.app/lampa-main/icons/apple-touch-icon.png","imageFiller":"fit","title":"Lampa","action":"link:https://lampa.app/lampa-main/index.html","focus":true},{"type":"separate","layout":"3,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://liftapp.ink/assets/favicon/apple-touch-icon.png","imageFiller":"fit","title":"Lift","action":"link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1","focus":false},{"type":"separate","layout":"6,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://msx.zona.ms/assets/logo_512_512.png","imageFiller":"fit","title":"Zona","action":"link:https://msx.zona.ms","focus":false},{"type":"separate","layout":"9,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://cdn.lbnet.top/liveball/img/icon-180.png?v=1","imageFiller":"fit","title":"Liveball","action":"link:window:https://liveball.sx/","focus":false},{"type":"button","label":"Мои приложения","layout":"0,5,6,1","color":"#263449","action":"menu:request:interaction:init@https://launcher.msx.benzac.de/interaction","focus":false,"offset":"0.16,-0.38,-0.32,0"},{"type":"button","label":"Liveball в MSX","layout":"6,5,6,1","color":"#263449","action":"link:https://liveball.sx/","focus":false,"offset":"0.16,-0.38,-0.32,0"}], key="tv842.links.v1", links=[], mode="home", value="", msg="", upper=false, selected="", remove=-1;
+var base=[{"type":"separate","layout":"0,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://lampa.app/lampa-main/icons/apple-touch-icon.png","imageFiller":"fit","title":"Lampa","action":"link:https://lampa.app/lampa-main/index.html","focus":true},{"type":"separate","layout":"3,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://liftapp.ink/assets/favicon/apple-touch-icon.png","imageFiller":"fit","title":"Lift","action":"link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1","focus":false},{"type":"separate","layout":"6,0,3,4","offset":"0.16,0.3,-0.32,-0.6","image":"https://msx.zona.ms/assets/logo_512_512.png","imageFiller":"fit","title":"Zona","action":"link:https://msx.zona.ms","focus":false},{"type":"button","label":"Мои приложения","layout":"0,5,6,1","color":"#263449","action":"menu:request:interaction:init@https://launcher.msx.benzac.de/interaction","focus":false,"offset":"0.16,-0.38,-0.32,0"}], key="tv842.links.v1", links=[], mode="home", value="", msg="", upper=false, selected="", remove=-1;
 function url(s){
  s=s.replace(/^https?:\/\//i,"");
  return /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?:[/?#][a-z0-9_.~/?#=&%+-]*)?$/i.test(s) && s.length<=150 ? "https://"+s : "";
@@ -16,7 +16,7 @@ function button(id,label,layout,cmd){
  return {id:id,type:"button",label:label,layout:layout,action:"interaction:commit",data:{action:cmd},focus:selected===id};
 }
 function view(){
- var rows=[],p=[],i,b,j,head="Приложения   /   1.3";
+ var rows=[],p=[],i,b,j,head="Приложения   /   1.4";
  if(mode==="input"){
  head=msg||("Адрес сайта   /   "+(value.slice(-42)||"например, example.com"));
  var keys=(upper?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"abcdefghijklmnopqrstuvwxyz")+"0123456789.-/?:_=&%#~+";
@@ -29,21 +29,21 @@ function view(){
  var edit=mode==="edit";
  if(edit)head="Выберите плитку для удаления";
  if(!edit){
- for(i=0;i<4;i++){b=base[i];b.id="app"+i;b.layout=(i*3)+",0,3,3";b.offset="0.12,0.12,-0.24,-0.24";p.push(b);}
+ for(i=0;i<3;i++){b=base[i];b.id="app"+i;b.layout=(i*4)+",0,4,3";b.offset="0.87,0.12,-1.74,0.26";p.push(b);}
  }
- var commands=[button("add","+ Добавить","0,3,4,1","add"),button("catalog","Каталог MSX","4,3,4,1",""),button("sport","Liveball в MSX","8,3,4,1","")];
- commands[1].action=base[4].action;commands[2].action=base[5].action;delete commands[1].data;delete commands[2].data;
+ var commands=[button("add","+ Добавить","0,3,4,1","add"),button("catalog","Каталог MSX","4,3,4,1","")];
+ commands[1].action=base[3].action;delete commands[1].data;
  if(!edit)p=p.concat(commands);
- p.push(button("edit",edit?"Готово":(links.length?"Удалить":"Помощь Lampa"),edit?"0,0,4,1":"0,4,4,1",edit?"home":(links.length?"edit":"help")));
+ p.push(button("edit",edit?"Готово":(links.length?"Удалить":"Помощь Lampa"),edit?"0,0,4,1":"8,3,4,1",edit?"home":(links.length?"edit":"help")));
  for(i=0;i<links.length;i++){
- j=i+(edit?1:13);
+ j=i+(edit?1:12);
  if(j%18===0){rows.push({items:p});p=[];}
  b=button("link"+i,(i+1)+"  "+links[i].slice(8,31),(j%3*4)+","+Math.floor(j%18/3)+",4,1","remove"+i);
  if(!edit){b.action="link:"+links[i];delete b.data;}
  p.push(b);
  }
  }
- rows.push({items:p});return {type:"pages",headline:msg||head,pages:rows};
+ rows.push({items:p});return {flag:"home",type:"pages",headline:msg||head,pages:rows};
 }
 function act(c){
  msg="";selected="";
@@ -63,7 +63,7 @@ function act(c){
  }else if(c.indexOf("remove")===0){remove=Number(c.slice(6));mode="confirm";}
  else if(c==="yes"&&mode==="confirm"){var next=links.slice();next.splice(remove,1);save(next);}
  value=value.slice(0,151);
- TVXInteractionPlugin.executeAction("reload:content");
+ TVXInteractionPlugin.executeAction("replace:content:home:request:interaction:init");
 }
 TVXPluginTools.onReady(function(){
  TVXInteractionPlugin.setupHandler({handleRequest:function(id,data,cb){cb(view());},handleData:function(data){if(data.data&&data.data.action)act(data.data.action);}});
