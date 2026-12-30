@@ -1,6 +1,6 @@
 {
   "name": "Приложения / 1.5",
   "version": "1.5.0",
-  "parameter": "content:request:interaction:init@undefined",
+  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/75cea387be4b96fbd38a03b2eaa5628b5fd55052/tv15.html",
   "welcome": "content"
 }
