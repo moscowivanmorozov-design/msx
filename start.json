@@ -1,0 +1,72 @@
+{
+  "name": "Мой экран",
+  "version": "1.0.0",
+  "parameter": "content:https://raw.githubusercontent.com/moscowivanmorozov-design/msx/refs/heads/main/start.json",
+  "welcome": "content",
+  "launcher": {
+    "icon": "home",
+    "color": "#214678"
+  },
+  "type": "pages",
+  "headline": "Мой экран",
+  "pages": [
+    {
+      "items": [
+        {
+          "type": "button",
+          "label": "Lampa",
+          "icon": "movie",
+          "layout": "0,0,6,2",
+          "color": "#4244A3",
+          "action": "link:https://lampa.app/lampa-main/index.html",
+          "focus": true
+        },
+        {
+          "type": "button",
+          "label": "Lift",
+          "icon": "play-circle-outline",
+          "layout": "6,0,6,2",
+          "color": "#105C9B",
+          "action": "link:https://t.lftv.ws/msx/launch.html?v=msxhost1&auto=1",
+          "focus": false
+        },
+        {
+          "type": "button",
+          "label": "Zona",
+          "icon": "local-movies",
+          "layout": "0,2,6,2",
+          "color": "#A44425",
+          "action": "link:https://w1.zona.plus/",
+          "focus": false
+        },
+        {
+          "type": "button",
+          "label": "Liveball  •  Сайт",
+          "icon": "sports-soccer",
+          "layout": "6,2,6,2",
+          "color": "#116750",
+          "action": "link:window:https://liveball.sx/",
+          "focus": false
+        },
+        {
+          "type": "button",
+          "label": "Мои приложения  •  Добавить",
+          "icon": "add-circle-outline",
+          "layout": "0,4,8,1",
+          "color": "#303B55",
+          "action": "menu:request:interaction:init@https://launcher.msx.benzac.de/interaction",
+          "focus": false
+        },
+        {
+          "type": "button",
+          "label": "Liveball в MSX",
+          "icon": "public",
+          "layout": "8,4,4,1",
+          "color": "#303B55",
+          "action": "link:https://liveball.sx/",
+          "focus": false
+        }
+      ]
+    }
+  ]
+}
