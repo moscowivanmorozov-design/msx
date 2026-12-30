@@ -1,6 +1,10 @@
 {
-  "name": "Приложения  •  1.3",
-  "version": "1.3.0",
-  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/main/tv13.html",
-  "welcome": "content"
+  "name": "Приложения / 1.4",
+  "version": "1.4.0",
+  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/main/tv13.html?v=14",
+  "welcome": "content",
+  "launcher": {
+    "icon": "home",
+    "color": "#214678"
+  }
 }
