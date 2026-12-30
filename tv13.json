@@ -1,7 +1,7 @@
 {
   "name": "Приложения / 1.4",
   "version": "1.4.0",
-  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/main/tv13.html?v=14",
+  "parameter": "content:request:interaction:init@https://raw.githack.com/moscowivanmorozov-design/msx/140a1e4fd8398f2b6adac40e3ff1cbf3a1e79fcf/tv13.html",
   "welcome": "content",
   "launcher": {
     "icon": "home",
